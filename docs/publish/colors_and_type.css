@@ -1,0 +1,325 @@
+/* iOS 26 Design System — colors_and_type.css
+ * Sources: Apple iOS 26 / iPadOS 26 Design Resources (Figma Community).
+ * Tokens reflect the Default + Increased-Contrast color sets and the standard
+ * Dynamic Type ramp (non-accessibility sizes).
+ *
+ * Usage:
+ *   <link rel="stylesheet" href="fonts/inter.css">
+ *   <link rel="stylesheet" href="colors_and_type.css">
+ *   <body data-mode="light"> ... </body>     // or data-mode="dark"
+ */
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * BASE TOKENS — light by default; dark overrides at the bottom
+ * ────────────────────────────────────────────────────────────────────────── */
+:root,
+[data-mode="light"] {
+
+  /* System colors — light variants from /Colors/Default */
+  --color-red:        rgb(255, 56, 60);
+  --color-orange:     rgb(255, 149, 0);
+  --color-yellow:     rgb(255, 204, 0);
+  --color-green:      rgb(52, 199, 89);
+  --color-mint:       rgb(0, 199, 190);
+  --color-teal:       rgb(48, 176, 199);
+  --color-cyan:       rgb(50, 173, 230);
+  --color-blue:       rgb(0, 122, 255);
+  --color-indigo:     rgb(88, 86, 214);
+  --color-purple:     rgb(175, 82, 222);
+  --color-pink:       rgb(255, 45, 85);
+  --color-brown:      rgb(162, 132, 94);
+
+  /* Tint at 14% — for tinted bordered/borderless buttons */
+  --color-red-tint:    rgba(255, 56, 60, 0.14);
+  --color-blue-tint:   rgba(0, 122, 255, 0.14);
+  --color-green-tint:  rgba(52, 199, 89, 0.14);
+  --color-orange-tint: rgba(255, 149, 0, 0.14);
+  --color-purple-tint: rgba(175, 82, 222, 0.14);
+
+  /* Grays — 8-step ramp */
+  --gray-black:   rgb(0, 0, 0);
+  --gray:         rgb(142, 142, 147);
+  --gray-2:       rgb(174, 174, 178);
+  --gray-3:       rgb(199, 199, 204);
+  --gray-4:       rgb(209, 209, 214);
+  --gray-5:       rgb(229, 229, 234);
+  --gray-6:       rgb(242, 242, 247);
+  --gray-white:   rgb(255, 255, 255);
+
+  /* Labels — neutral text colors */
+  --label-primary:    rgb(0, 0, 0);
+  --label-secondary:  rgba(60, 60, 67, 0.60);
+  --label-tertiary:   rgba(60, 60, 67, 0.30);
+  --label-quaternary: rgba(60, 60, 67, 0.18);
+
+  /* Fills — used for chips, picker bgs, segmented control bg */
+  --fill-primary:    rgba(120, 120, 128, 0.20);
+  --fill-secondary:  rgba(120, 120, 128, 0.16);
+  --fill-tertiary:   rgba(118, 118, 128, 0.12);
+  --fill-quaternary: rgba(116, 116, 128, 0.08);
+
+  /* Backgrounds — two-level system */
+  --bg-primary:        rgb(255, 255, 255);
+  --bg-secondary:      rgb(242, 242, 247);
+  --bg-tertiary:       rgb(255, 255, 255);
+
+  --bg-grouped-primary:   rgb(242, 242, 247);
+  --bg-grouped-secondary: rgb(255, 255, 255);
+  --bg-grouped-tertiary:  rgb(242, 242, 247);
+
+  /* Separators */
+  --separator:           rgba(60, 60, 67, 0.29);
+  --separator-opaque:    rgb(198, 198, 200);
+
+  /* Materials — Liquid Glass (iOS 26) + the four classics */
+  /* Compose these with backdrop-filter: blur(40px) saturate(180%) */
+  --material-ultrathin: rgba(245, 245, 245, 0.30);
+  --material-thin:      rgba(245, 245, 245, 0.50);
+  --material-regular:   rgba(245, 245, 245, 0.72);
+  --material-thick:     rgba(245, 245, 245, 0.84);
+  --material-glass:     rgba(245, 245, 245, 0.60); /* + inner highlight */
+  --material-glass-tint: rgba(38, 38, 38, 0.06);   /* under-layer for vibrancy */
+
+  /* Scroll-edge effect — top/bottom fade for content under floating bars */
+  --scroll-edge-hard: linear-gradient(to bottom,
+    rgba(255,255,255,0.95) 0%,
+    rgba(255,255,255,0.00) 100%);
+  --scroll-edge-soft: linear-gradient(to bottom,
+    rgba(255,255,255,0.60) 0%,
+    rgba(255,255,255,0.00) 100%);
+
+  /* Shadow systems */
+  --shadow-glass:   0 8px 40px 0 rgba(0, 0, 0, 0.12);
+  --shadow-sheet:   0 -2px 24px 0 rgba(0, 0, 0, 0.10);
+  --shadow-card:    0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-popover: 0 12px 32px 0 rgba(0, 0, 0, 0.20);
+
+  /* Status colors for product surfaces */
+  --status-success: var(--color-green);
+  --status-warning: var(--color-orange);
+  --status-error:   var(--color-red);
+  --status-info:    var(--color-blue);
+
+  /* Press / hover overlays */
+  --press-light:  rgba(0, 0, 0, 0.04);
+  --press-dark:   rgba(0, 0, 0, 0.08);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * DARK MODE
+ * ────────────────────────────────────────────────────────────────────────── */
+[data-mode="dark"] {
+  --color-red:        rgb(255, 66, 69);
+  --color-orange:     rgb(255, 159, 10);
+  --color-yellow:     rgb(255, 214, 10);
+  --color-green:      rgb(48, 209, 88);
+  --color-mint:       rgb(0, 210, 224);
+  --color-teal:       rgb(60, 211, 254);
+  --color-cyan:       rgb(0, 145, 255);
+  --color-blue:       rgb(0, 145, 255);
+  --color-indigo:     rgb(94, 92, 230);
+  --color-purple:     rgb(219, 52, 242);
+  --color-pink:       rgb(255, 55, 95);
+  --color-brown:      rgb(183, 138, 102);
+
+  --color-red-tint:    rgba(255, 66, 69, 0.18);
+  --color-blue-tint:   rgba(0, 145, 255, 0.18);
+  --color-green-tint:  rgba(48, 209, 88, 0.18);
+  --color-orange-tint: rgba(255, 159, 10, 0.18);
+  --color-purple-tint: rgba(219, 52, 242, 0.18);
+
+  --label-primary:    rgb(255, 255, 255);
+  --label-secondary:  rgba(235, 235, 245, 0.60);
+  --label-tertiary:   rgba(235, 235, 245, 0.30);
+  --label-quaternary: rgba(235, 235, 245, 0.18);
+
+  --fill-primary:    rgba(120, 120, 128, 0.36);
+  --fill-secondary:  rgba(120, 120, 128, 0.32);
+  --fill-tertiary:   rgba(118, 118, 128, 0.24);
+  --fill-quaternary: rgba(118, 118, 128, 0.18);
+
+  --bg-primary:        rgb(0, 0, 0);
+  --bg-secondary:      rgb(28, 28, 30);
+  --bg-tertiary:       rgb(44, 44, 46);
+
+  --bg-grouped-primary:   rgb(0, 0, 0);
+  --bg-grouped-secondary: rgb(28, 28, 30);
+  --bg-grouped-tertiary:  rgb(44, 44, 46);
+
+  --separator:        rgba(84, 84, 88, 0.65);
+  --separator-opaque: rgb(56, 56, 58);
+
+  --material-ultrathin: rgba(38, 38, 38, 0.30);
+  --material-thin:      rgba(38, 38, 38, 0.50);
+  --material-regular:   rgba(38, 38, 38, 0.70);
+  --material-thick:     rgba(38, 38, 38, 0.84);
+  --material-glass:     rgba(38, 38, 38, 0.55);
+  --material-glass-tint: rgba(255, 255, 255, 0.06);
+
+  --scroll-edge-hard: linear-gradient(to bottom,
+    rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.00) 100%);
+  --scroll-edge-soft: linear-gradient(to bottom,
+    rgba(0,0,0,0.60) 0%, rgba(0,0,0,0.00) 100%);
+
+  --shadow-glass:   0 8px 40px 0 rgba(0, 0, 0, 0.40);
+  --shadow-sheet:   0 -2px 24px 0 rgba(0, 0, 0, 0.40);
+  --shadow-card:    0 1px 2px 0 rgba(0, 0, 0, 0.30);
+  --shadow-popover: 0 12px 32px 0 rgba(0, 0, 0, 0.50);
+
+  --press-light:  rgba(255, 255, 255, 0.06);
+  --press-dark:   rgba(255, 255, 255, 0.12);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * TYPOGRAPHY — font stack + dynamic type scale
+ * ────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Font stacks — SF Pro first, then -apple-system, then Inter fallback */
+  --font-pro:       "SF Pro", "SF Pro Display", "SF Pro Text", -apple-system,
+                    BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-rounded:   ui-rounded, "SF Pro Rounded", "Nunito", "Inter", system-ui, sans-serif;
+  --font-mono:      ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+
+  /* Type scale — px values from the Figma kit
+   * line-height multipliers tuned so leading matches Apple's documented metrics */
+  --text-largetitle-size:   34px;
+  --text-largetitle-line:   41px;
+  --text-largetitle-weight: 700;
+
+  --text-title1-size:   28px;
+  --text-title1-line:   34px;
+  --text-title1-weight: 700;
+
+  --text-title2-size:   22px;
+  --text-title2-line:   28px;
+  --text-title2-weight: 700;
+
+  --text-title3-size:   20px;
+  --text-title3-line:   25px;
+  --text-title3-weight: 600;
+
+  --text-headline-size:   17px;
+  --text-headline-line:   22px;
+  --text-headline-weight: 600;
+
+  --text-body-size:   17px;
+  --text-body-line:   22px;
+  --text-body-weight: 400;
+
+  --text-callout-size:   16px;
+  --text-callout-line:   21px;
+  --text-callout-weight: 400;
+
+  --text-subheadline-size:   15px;
+  --text-subheadline-line:   20px;
+  --text-subheadline-weight: 400;
+
+  --text-footnote-size:   13px;
+  --text-footnote-line:   18px;
+  --text-footnote-weight: 400;
+
+  --text-caption1-size:   12px;
+  --text-caption1-line:   16px;
+  --text-caption1-weight: 400;
+
+  --text-caption2-size:   11px;
+  --text-caption2-line:   13px;
+  --text-caption2-weight: 400;
+
+  /* Tracking — letter-spacing in em */
+  --tracking-largetitle:   0.011em;
+  --tracking-title1:       0.007em;
+  --tracking-title2:       0.005em;
+  --tracking-title3:       0.003em;
+  --tracking-body:         -0.022em;
+  --tracking-subheadline: -0.014em;
+  --tracking-footnote:    -0.003em;
+  --tracking-caption2:     0.005em;
+
+  /* Section-header caps (used for ALL-CAPS Settings-style headers) */
+  --text-section-size:   13px;
+  --text-section-weight: 400;
+  --tracking-section:    0.04em;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * SEMANTIC CLASSES — drop-in text styles
+ * ────────────────────────────────────────────────────────────────────────── */
+.text-largetitle {
+  font-family: var(--font-pro);
+  font-size: var(--text-largetitle-size);
+  line-height: var(--text-largetitle-line);
+  font-weight: var(--text-largetitle-weight);
+  letter-spacing: var(--tracking-largetitle);
+  color: var(--label-primary);
+}
+.text-title1   { font: 700 var(--text-title1-size)/var(--text-title1-line) var(--font-pro); letter-spacing: var(--tracking-title1); color: var(--label-primary); }
+.text-title2   { font: 700 var(--text-title2-size)/var(--text-title2-line) var(--font-pro); letter-spacing: var(--tracking-title2); color: var(--label-primary); }
+.text-title3   { font: 600 var(--text-title3-size)/var(--text-title3-line) var(--font-pro); letter-spacing: var(--tracking-title3); color: var(--label-primary); }
+.text-headline { font: 600 var(--text-headline-size)/var(--text-headline-line) var(--font-pro); letter-spacing: var(--tracking-body); color: var(--label-primary); }
+.text-body     { font: 400 var(--text-body-size)/var(--text-body-line) var(--font-pro); letter-spacing: var(--tracking-body); color: var(--label-primary); }
+.text-callout  { font: 400 var(--text-callout-size)/var(--text-callout-line) var(--font-pro); color: var(--label-primary); }
+.text-subhead  { font: 400 var(--text-subheadline-size)/var(--text-subheadline-line) var(--font-pro); letter-spacing: var(--tracking-subheadline); color: var(--label-primary); }
+.text-footnote { font: 400 var(--text-footnote-size)/var(--text-footnote-line) var(--font-pro); letter-spacing: var(--tracking-footnote); color: var(--label-secondary); }
+.text-caption1 { font: 400 var(--text-caption1-size)/var(--text-caption1-line) var(--font-pro); color: var(--label-secondary); }
+.text-caption2 { font: 400 var(--text-caption2-size)/var(--text-caption2-line) var(--font-pro); letter-spacing: var(--tracking-caption2); color: var(--label-secondary); }
+
+.text-section-header {
+  font: 400 var(--text-section-size)/1.3 var(--font-pro);
+  letter-spacing: var(--tracking-section);
+  text-transform: uppercase;
+  color: var(--label-secondary);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * SPACING & GEOMETRY
+ * ────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Spacing scale — used for paddings, gaps, list inset */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;  /* default content padding */
+  --space-6: 20px;  /* large-title section gap */
+  --space-7: 24px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 56px;
+
+  /* Radii — concentric */
+  --radius-capsule:    999px;          /* buttons, pills, segments */
+  --radius-card-sm:    10px;           /* small cards / inputs */
+  --radius-card-md:    14px;
+  --radius-card-lg:    18px;
+  --radius-card-xl:    22px;           /* iOS grouped list groups */
+  --radius-sheet:      34px;           /* sheet top corners */
+  --radius-screen:     48px;           /* device bezel screen radius */
+  --radius-icon:       22.37%;         /* app-icon superellipse mask (approx) */
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * COMMON UTILITIES
+ * ────────────────────────────────────────────────────────────────────────── */
+.liquid-glass {
+  background: var(--material-glass);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  box-shadow: var(--shadow-glass),
+              inset 0 0.5px 0 0 rgba(255,255,255,0.5);
+}
+[data-mode="dark"] .liquid-glass {
+  box-shadow: var(--shadow-glass),
+              inset 0 0.5px 0 0 rgba(255,255,255,0.10);
+}
+
+.surface-grouped {
+  background: var(--bg-grouped-primary);
+}
+.surface {
+  background: var(--bg-primary);
+}
+
+/* Reset that shouldn't fight anything else */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-pro); color: var(--label-primary); background: var(--bg-primary); }

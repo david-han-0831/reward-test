@@ -1,0 +1,3 @@
+/* Inter as SF Pro fallback. Loaded only when -apple-system isn't available
+ * (i.e. on non-Apple platforms). */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");

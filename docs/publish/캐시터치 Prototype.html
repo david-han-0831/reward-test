@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캐시터치 — 앱테크 플랫폼 프로토타입</title>
+<link rel="stylesheet" href="fonts/inter.css">
+<link rel="stylesheet" href="colors_and_type.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: var(--font-pro); transition: background 0.4s; }
+  ::-webkit-scrollbar { display: none; }
+  @keyframes ct-popIn    { from { opacity:0; transform:scale(0.84) } to { opacity:1; transform:scale(1) } }
+  @keyframes ct-slideUp  { from { transform:translateY(100%) }        to { transform:translateY(0) } }
+  @keyframes ct-fadeUp   { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
+  .tweaks-panel {
+    position: fixed; right: 24px; bottom: 24px; z-index: 200;
+    width: 230px; border-radius: 22px; padding: 20px;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.20);
+    animation: ct-popIn 0.28s cubic-bezier(0.32,0.72,0,1);
+  }
+  .tweak-row { margin-bottom: 18px; }
+  .tweak-row:last-child { margin-bottom: 0; }
+  .tweak-label { font: 400 12px/1 var(--font-pro); color: var(--label-secondary); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="components/cashtouch-shared.jsx"></script>
+<script type="text/babel" src="components/cashtouch-home.jsx"></script>
+<script type="text/babel" src="components/cashtouch-missions.jsx"></script>
+<script type="text/babel" src="components/cashtouch-commerce.jsx"></script>
+<script type="text/babel" src="components/cashtouch-mypage.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "blue",
+  "darkMode": false,
+  "initCash": 8000
+}/*EDITMODE-END*/;
+
+// ── Theme helpers ─────────────────────────────────────────────────────────
+const THEMES = {
+  orange: { color:"#FF6B00", grad:"linear-gradient(135deg,#FF6B00,#FF9500)" },
+  blue:   { color:"#007AFF", grad:"linear-gradient(135deg,#007AFF,#5AC8FA)" },
+  purple: { color:"#AF52DE", grad:"linear-gradient(135deg,#AF52DE,#FF2D55)" },
+  green:  { color:"#34C759", grad:"linear-gradient(135deg,#34C759,#30D158)" },
+};
+
+// ── Main App ──────────────────────────────────────────────────────────────
+function App() {
+  // Tweaks
+  const [tweaks,      setTweaks]      = useState(TWEAK_DEFAULTS);
+  const [tweaksOpen,  setTweaksOpen]  = useState(false);
+
+  // Navigation
+  const [activeTab,   setActiveTab]   = useState("home");
+  const [missionNav,  setMissionNav]  = useState(null);   // null | 'quiz' | 'attend' | 'ad'
+  const [reviewItem,  setReviewItem]  = useState(null);   // null | review object
+  const [storeItem,   setStoreItem]   = useState(null);   // null | product object
+  const [storeStep,   setStoreStep]   = useState(null);   // null | 'confirm' | 'complete'
+
+  // App state
+  const [cash,        setCash]        = useState(tweaks.initCash);
+  const [popup,       setPopup]       = useState(null);   // null | { amount }
+  const [missionDone, setMissionDone] = useState({ quiz:false, attend:false });
+  const [adCount,     setAdCount]     = useState(2);
+
+  // Theme
+  const { color: brandColor, grad: brandGrad } = THEMES[tweaks.theme] || THEMES.orange;
+  const dark = tweaks.darkMode;
+
+  // Sync dark mode to CSS
+  useEffect(() => {
+    document.documentElement.setAttribute("data-mode", dark ? "dark" : "light");
+    document.body.style.background = dark ? "#0a0a0a" : "#e0e0e5";
+  }, [dark]);
+
+  // Tweaks protocol
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.data?.type === "__activate_edit_mode")   setTweaksOpen(true);
+      if (e.data?.type === "__deactivate_edit_mode") setTweaksOpen(false);
+    };
+    window.addEventListener("message", handler);
+    window.parent.postMessage({ type:"__edit_mode_available" }, "*");
+    return () => window.removeEventListener("message", handler);
+  }, []);
+
+  const setTweak = useCallback((key, val) => {
+    setTweaks(t => {
+      const next = { ...t, [key]:val };
+      window.parent.postMessage({ type:"__edit_mode_set_keys", edits:next }, "*");
+      return next;
+    });
+  }, []);
+
+  // ── Navigation handlers ─────────────────────────────────────────────────
+  const switchTab = (tab) => {
+    setActiveTab(tab);
+    setMissionNav(null);
+    setReviewItem(null);
+    setStoreItem(null);
+    setStoreStep(null);
+  };
+
+  const homeOnPush = (tab, itemId) => {
+    setActiveTab(tab);
+    if (tab === "mission") { setMissionNav(itemId); }
+    if (tab === "review")  { const it = CT_REVIEWS.find(r => r.id === itemId); setReviewItem(it || null); }
+  };
+
+  // ── Mission completion ──────────────────────────────────────────────────
+  const handleQuizComplete = () => {
+    setMissionDone(d => ({ ...d, quiz:true }));
+    setCash(c => c + 50);
+    setMissionNav(null);
+    setTimeout(() => setPopup({ amount:50 }), 380);
+  };
+  const handleAttend = () => {
+    setMissionDone(d => ({ ...d, attend:true }));
+    setCash(c => c + 30);
+    setPopup({ amount:30 });
+  };
+  const handleAdComplete = () => {
+    setAdCount(c => c + 1);
+    setCash(c => c + 20);
+    setPopup({ amount:20 });
+  };
+
+  // ── Exchange flow ───────────────────────────────────────────────────────
+  const handleExchangeConfirm = () => {
+    if (!storeItem) return;
+    setCash(c => c - storeItem.cash);
+    setStoreStep("complete");
+  };
+
+  // ── Render ──────────────────────────────────────────────────────────────
+  return (
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"center", minHeight:"100vh", padding:24 }}>
+      <CT_Frame dark={dark}>
+
+        {/* ── HOME ──────────────────────────────────────────────── */}
+        {activeTab === "home" && (
+          <HomeScreen cash={cash} brandColor={brandColor} brandGrad={brandGrad} dark={dark} onTab={switchTab} onPush={homeOnPush} />
+        )}
+
+        {/* ── MISSION ───────────────────────────────────────────── */}
+        {activeTab === "mission" && (
+          <div style={{ position:"absolute", inset:0 }}>
+            <MissionListScreen brandColor={brandColor} brandGrad={brandGrad} dark={dark} done={missionDone} adCount={adCount} onNavigate={setMissionNav} />
+
+            <CT_Push visible={missionNav === "quiz"} title="OX 퀴즈" onBack={() => setMissionNav(null)} dark={dark} brandColor={brandColor}>
+              {missionNav === "quiz" && <QuizScreen key="quiz" brandColor={brandColor} dark={dark} onComplete={handleQuizComplete} />}
+            </CT_Push>
+
+            <CT_Push visible={missionNav === "attend"} title="출석 체크" onBack={() => setMissionNav(null)} dark={dark} brandColor={brandColor}>
+              {missionNav === "attend" && <AttendanceScreen brandColor={brandColor} brandGrad={brandGrad} dark={dark} attended={missionDone.attend} onAttend={handleAttend} />}
+            </CT_Push>
+
+            <CT_Push visible={missionNav === "ad"} title="광고 시청" onBack={() => setMissionNav(null)} dark={dark} brandColor={brandColor}>
+              {missionNav === "ad" && <AdScreen brandColor={brandColor} dark={dark} adCount={adCount} onComplete={handleAdComplete} />}
+            </CT_Push>
+          </div>
+        )}
+
+        {/* ── REVIEW (체험단) ────────────────────────────────────── */}
+        {activeTab === "review" && (
+          <div style={{ position:"absolute", inset:0 }}>
+            <ReviewListScreen brandColor={brandColor} dark={dark} onDetail={setReviewItem} />
+            <CT_Push visible={!!reviewItem} title={reviewItem?.brand || ""} onBack={() => setReviewItem(null)} dark={dark} brandColor={brandColor}>
+              {reviewItem && <ReviewDetailContent item={reviewItem} brandColor={brandColor} dark={dark} />}
+            </CT_Push>
+          </div>
+        )}
+
+        {/* ── STORE ─────────────────────────────────────────────── */}
+        {activeTab === "store" && (
+          <div style={{ position:"absolute", inset:0 }}>
+            <StoreScreen brandColor={brandColor} dark={dark} cash={cash} onDetail={(p) => { setStoreItem(p); setStoreStep(null); }} />
+            <CT_Push visible={!!storeItem} title={storeItem?.brand || ""} onBack={() => { setStoreItem(null); setStoreStep(null); }} dark={dark} brandColor={brandColor}>
+              {storeItem && storeStep !== "complete" && (
+                <>
+                  <ProductDetailContent item={storeItem} cash={cash} brandColor={brandColor} dark={dark} onExchange={() => setStoreStep("confirm")} />
+                  {storeStep === "confirm" && (
+                    <ExchangeConfirmSheet item={storeItem} brandColor={brandColor} onConfirm={handleExchangeConfirm} onCancel={() => setStoreStep(null)} />
+                  )}
+                </>
+              )}
+              {storeItem && storeStep === "complete" && (
+                <CouponCompleteContent item={storeItem} brandColor={brandColor} dark={dark} onDone={() => { setStoreItem(null); setStoreStep(null); }} />
+              )}
+            </CT_Push>
+          </div>
+        )}
+
+        {/* ── MY ────────────────────────────────────────────────── */}
+        {activeTab === "my" && (
+          <MyScreen cash={cash} brandColor={brandColor} brandGrad={brandGrad} dark={dark} />
+        )}
+
+        {/* ── Tab bar (always on top, behind push screens) ────── */}
+        <CT_TabBar active={activeTab} onChange={switchTab} brandColor={brandColor} dark={dark} />
+
+        {/* ── Cash reward popup ──────────────────────────────── */}
+        {popup && <CT_CashPopup amount={popup.amount} brandColor={brandColor} onClose={() => setPopup(null)} />}
+
+      </CT_Frame>
+
+      {/* ── Tweaks Panel ─────────────────────────────────────── */}
+      {tweaksOpen && (
+        <div className="tweaks-panel" style={{ background: dark ? "rgba(28,28,30,0.96)" : "rgba(255,255,255,0.96)", backdropFilter:"blur(24px)", WebkitBackdropFilter:"blur(24px)" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
+            <div style={{ font:"700 15px/1 var(--font-pro)", color:"var(--label-primary)" }}>Tweaks</div>
+            <div onClick={() => { setTweaksOpen(false); window.parent.postMessage({type:"__edit_mode_dismissed"},"*"); }} style={{ width:24, height:24, borderRadius:12, background:"rgba(120,120,128,0.2)", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", font:"400 14px/1 var(--font-pro)", color:"var(--label-secondary)" }}>×</div>
+          </div>
+
+          {/* Theme color */}
+          <div className="tweak-row">
+            <div className="tweak-label">테마 색상</div>
+            <div style={{ display:"flex", gap:8 }}>
+              {Object.entries(THEMES).map(([id, t]) => (
+                <div key={id} onClick={() => setTweak("theme", id)} style={{ width:32, height:32, borderRadius:16, background:t.color, cursor:"pointer", border: tweaks.theme === id ? "3px solid var(--label-primary)" : "3px solid transparent", transition:"border 0.15s", boxShadow: tweaks.theme === id ? `0 0 0 2px ${t.color}66` : "none" }} />
+              ))}
+            </div>
+          </div>
+
+          {/* Dark mode */}
+          <div className="tweak-row">
+            <div className="tweak-label">다크 모드</div>
+            <div onClick={() => setTweak("darkMode", !dark)} style={{ width:50, height:30, borderRadius:15, background: dark ? brandColor : "rgba(120,120,128,0.22)", position:"relative", cursor:"pointer", transition:"background 0.2s" }}>
+              <div style={{ position:"absolute", top:3, left: dark ? 23 : 3, width:24, height:24, borderRadius:12, background:"#fff", boxShadow:"0 1px 5px rgba(0,0,0,0.2)", transition:"left 0.2s" }} />
+            </div>
+          </div>
+
+          {/* Initial cash */}
+          <div className="tweak-row">
+            <div className="tweak-label">보유 캐시</div>
+            <div style={{ display:"flex", gap:6 }}>
+              {[500, 1250, 8000].map(v => (
+                <div key={v} onClick={() => { setTweak("initCash", v); setCash(v); }} style={{ flex:1, padding:"7px 0", borderRadius:999, textAlign:"center", background: tweaks.initCash === v ? brandColor : "rgba(120,120,128,0.12)", color: tweaks.initCash === v ? "#fff" : "var(--label-secondary)", font:"600 11px/1 var(--font-pro)", cursor:"pointer", transition:"background 0.15s,color 0.15s" }}>
+                  {v >= 1000 ? `${v/1000}K` : v}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
